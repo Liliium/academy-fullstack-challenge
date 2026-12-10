@@ -8,9 +8,6 @@ export default defineConfig({
   resolve: {
     extensions: ['.ts', '.tsx', '.js', '.jsx'],
   },
-  experiments: {
-    css: true,
-  },
   module: {
     rules: [
       {
@@ -44,7 +41,7 @@ export default defineConfig({
     }),
   ],
   devServer: {
-    proxy: [{ context: ['/api'], target: 'http://localhost:5000' }],
+    proxy: [{ pathFilter: '/api', target: 'http://localhost:5000' }],
     port: 3000,
     hot: true,
     historyApiFallback: true,
