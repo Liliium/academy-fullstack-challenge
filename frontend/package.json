@@ -1,17 +1,19 @@
-﻿{
-  "name": "intranet-Intranet Corporativa-frontend",
+{
+  "name": "intranet-corporativa",
   "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "rspack serve",
     "build": "rspack build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:ui": "playwright test"
   },
   "dependencies": {
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@rspack/cli": "^1.1.8",
     "@rspack/core": "^1.1.8",
     "@types/react": "^18.3.12",

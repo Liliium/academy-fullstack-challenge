@@ -27,5 +27,8 @@ __pycache__/
 .venv/
 coverage/
 TestResults/
+test-results/
+playwright-report/
+.metrics/
 .env
 .env.local

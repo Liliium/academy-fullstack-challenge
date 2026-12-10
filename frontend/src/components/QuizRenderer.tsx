@@ -15,7 +15,7 @@ export const QuizRenderer: React.FC<QuizRendererProps> = ({
 }) => {
   const [selected, setSelected] = useState<Record<number, number>>({});
   const [submitting, setSubmitting] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ text: string; ok: boolean } | null>(null);
 
   const handleSelect = (questionId: number, optionId: number) => {
     setSelected((prev) => ({ ...prev, [questionId]: optionId }));
@@ -31,10 +31,10 @@ export const QuizRenderer: React.FC<QuizRendererProps> = ({
         selectedOptionId: optId,
       }));
       const res = await submitQuizAnswers(quiz.id, activeUserId, payload);
-      setFeedback(res.message);
+      setFeedback({ text: res.message, ok: true });
       onSubmitted?.();
     } catch (err) {
-      setFeedback(err instanceof Error ? err.message : 'Ocurrió un error');
+      setFeedback({ text: err instanceof Error ? err.message : 'Ocurrió un error', ok: false });
     } finally {
       setSubmitting(false);
     }
@@ -79,8 +79,8 @@ export const QuizRenderer: React.FC<QuizRendererProps> = ({
       </div>
 
       {feedback && (
-        <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
-          {feedback}
+        <div role={feedback.ok ? 'status' : 'alert'} className={feedback.ok ? 'p-3 rounded-lg bg-emerald-50 text-emerald-800' : 'p-3 rounded-lg bg-red-50 text-red-800'}>
+          {feedback.text}
         </div>
       )}
 

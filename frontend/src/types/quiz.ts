@@ -25,7 +25,11 @@ export interface QuizOption {
   id: number;
   questionId: number;
   optionText: string;
-  isCorrect?: boolean;
+}
+
+export interface QuizAnswer {
+  questionId: number;
+  selectedOptionId: number;
 }
 
 export interface QuizQuestion {

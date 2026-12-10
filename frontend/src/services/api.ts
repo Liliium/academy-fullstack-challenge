@@ -1,62 +1,56 @@
-import { Branch, QuizDetail, QuizResultRow, QuizSummary, UserProfile } from '../types/quiz';
+import type { Branch, QuizAnswer, QuizDetail, QuizResultRow, QuizSummary, UserProfile } from '../types/quiz';
 
-const API_BASE = 'http://localhost:5000';
+const errorsByStatus: Record<number, string> = {
+  400: 'Revisa los datos de la solicitud.',
+  401: 'Selecciona un perfil válido para continuar.',
+  403: 'Tu perfil no tiene acceso a esta operación.',
+  409: 'Los datos cambiaron. Consulta el estado actual antes de volver a intentarlo.',
+  422: 'Todavía no se cumplen los requisitos de esta operación.',
+};
 
-export async function fetchUsers(): Promise<UserProfile[]> {
-  const res = await fetch(`${API_BASE}/api/directory/users`);
-  if (!res.ok) throw new Error('Error al cargar usuarios');
-  return res.json();
+export class HttpError extends Error {
+  readonly status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
 }
 
-export async function fetchBranches(): Promise<Branch[]> {
-  const res = await fetch(`${API_BASE}/api/directory/branches`);
-  if (!res.ok) throw new Error('Error al cargar sucursales');
-  return res.json();
+export function errorMessage(error: unknown) {
+  return error instanceof Error ? error.message : 'No se pudo completar la operación.';
 }
 
-export async function fetchQuizzes(): Promise<QuizSummary[]> {
-  const res = await fetch(`${API_BASE}/api/quizzes`);
-  if (!res.ok) throw new Error('Error al cargar cuestionarios');
-  return res.json();
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(path, init);
+  if (!response.ok) {
+    const body: unknown = await response.json().catch(() => null);
+    const hasMessage = body && typeof body === 'object' && 'message' in body && typeof body.message === 'string';
+    const message = hasMessage ? String(body.message) : errorsByStatus[response.status] ?? 'No se pudo completar la solicitud.';
+    throw new HttpError(response.status, `${response.status} · ${message}`);
+  }
+  if (response.status === 204) return undefined as T;
+  return response.json();
 }
 
-export async function fetchQuizDetail(quizId: number): Promise<QuizDetail> {
-  const res = await fetch(`${API_BASE}/api/quizzes/${quizId}`);
-  if (!res.ok) throw new Error('Error al cargar detalle del cuestionario');
-  return res.json();
+export const fetchUsers = () => request<UserProfile[]>('/api/directory/users');
+export const fetchBranches = () => request<Branch[]>('/api/directory/branches');
+export const fetchQuizzes = () => request<QuizSummary[]>('/api/quizzes');
+
+export function fetchQuizDetail(quizId: number, userId: number) {
+  return request<QuizDetail>(`/api/quizzes/${quizId}`, { headers: { 'X-User-Id': String(userId) } });
 }
 
-export async function submitQuizAnswers(
-  quizId: number,
-  userId: number,
-  answers: { questionId: number; selectedOptionId: number }[]
-): Promise<{ id: number; message: string }> {
-  const res = await fetch(`${API_BASE}/api/quizzes/${quizId}/submit`, {
+export function submitQuizAnswers(quizId: number, userId: number, answers: QuizAnswer[]) {
+  return request<{ id: number; message: string }>(`/api/quizzes/${quizId}/submit`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-User-Id': String(userId),
-    },
+    headers: { 'Content-Type': 'application/json', 'X-User-Id': String(userId) },
     body: JSON.stringify({ answers }),
   });
-
-  if (!res.ok) {
-    throw new Error('Error al enviar respuestas');
-  }
-  return res.json();
 }
 
-export async function fetchQuizResults(
-  quizId: number,
-  userId: number,
-  branchId?: number
-): Promise<QuizResultRow[]> {
-  const query = branchId ? `?branchId=${branchId}` : '';
-  const res = await fetch(`${API_BASE}/api/quizzes/${quizId}/results${query}`, {
-    headers: {
-      'X-User-Id': String(userId),
-    },
+export function fetchQuizResults(quizId: number, userId: number, branchId?: number) {
+  const filter = branchId ? `?branchId=${branchId}` : '';
+  return request<QuizResultRow[]>(`/api/quizzes/${quizId}/results${filter}`, {
+    headers: { 'X-User-Id': String(userId) },
   });
-  if (!res.ok) throw new Error('Error al cargar resultados');
-  return res.json();
 }
