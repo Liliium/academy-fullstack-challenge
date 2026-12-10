@@ -80,7 +80,13 @@ class Academia(unittest.TestCase):
         certificado = aprobado["certificate"]
         self.assertTrue(certificado["folio"])
         self.assertIsNotNone(datetime.fromisoformat(certificado["issuedAt"]).tzinfo)
-        self.assertEqual(certificado, self.pedir("GET", CURSO)[1]["certificate"])
+        cambio = {"prompt": "¿Cómo documentar la recepción?", "options": [
+            {"id": 6, "optionText": "Protocolo revisado", "isCorrect": True},
+            {"id": 7, "optionText": "Protocolo anterior", "isCorrect": False},
+        ]}
+        self.assertEqual(200, self.api.solicitar("PUT", "/api/quizzes/2/questions/3", 1, cambio)[0])
+        _, detalle = self.pedir("GET", CURSO)
+        self.assertEqual((100, certificado), (detalle["lastScore"], detalle["certificate"]))
         with closing(sqlite3.connect(self.api.base_datos)) as db:
             self.assertEqual(3, db.execute("SELECT COUNT(*) FROM CourseAttempts").fetchone()[0])
             self.assertEqual(1, db.execute("SELECT COUNT(*) FROM Certificates").fetchone()[0])

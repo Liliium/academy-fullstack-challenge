@@ -91,5 +91,15 @@ class ContratoQuizBuilder(unittest.TestCase):
         self.assertEqual(403, codigo)
 
 
+class IdentidadDeProduccion(unittest.TestCase):
+    def test_el_selector_de_desarrollo_no_acredita_identidad_en_produccion(self):
+        with ServidorApi(entorno="Production") as api:
+            for ruta in ("/api/directory/users", "/api/directory/branches", "/api/quizzes/2/results",
+                         "/api/academy/v1/compliance"):
+                with self.subTest(ruta=ruta):
+                    codigo, _ = api.solicitar("GET", ruta, 1, modulo="academy")
+                    self.assertEqual(401, codigo)
+
+
 if __name__ == "__main__":
     unittest.main()
