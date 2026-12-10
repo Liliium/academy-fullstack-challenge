@@ -1,9 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using QuizBuilder.Api.Academy;
 using QuizBuilder.Api.Models;
 
 namespace QuizBuilder.Api.Data;
 
-public class AppDbContext : DbContext
+public partial class AppDbContext : DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
@@ -20,6 +21,7 @@ public class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        AcademyModel.Configure(modelBuilder);
 
         modelBuilder.Entity<Branch>().HasData(
             new Branch { Id = 1, Code = "SUC-NTE", Name = "Sucursal Norte", IsActive = true },

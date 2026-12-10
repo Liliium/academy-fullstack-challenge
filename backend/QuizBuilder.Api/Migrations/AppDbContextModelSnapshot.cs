@@ -17,6 +17,181 @@ namespace QuizBuilder.Api.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
+            modelBuilder.Entity("QuizBuilder.Api.Academy.Certificate", b =>
+                {
+                    b.Property<int>("CourseId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AttemptNumber")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Folio")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("IssuedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("CourseId", "UserId");
+
+                    b.HasIndex("Folio")
+                        .IsUnique();
+
+                    b.HasIndex("CourseId", "UserId", "AttemptNumber");
+
+                    b.ToTable("Certificates", (string)null);
+                });
+
+            modelBuilder.Entity("QuizBuilder.Api.Academy.Course", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("PassingScore")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("QuizId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuizId");
+
+                    b.ToTable("Courses", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Courses_PassingScore", "CAST([PassingScore] AS DECIMAL(5,2)) BETWEEN 0 AND 100");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "Del ingreso de la prenda al registro de incidencias.",
+                            PassingScore = 80m,
+                            QuizId = 2,
+                            Title = "Manejo de prendas delicadas"
+                        });
+                });
+
+            modelBuilder.Entity("QuizBuilder.Api.Academy.CourseAttempt", b =>
+                {
+                    b.Property<int>("CourseId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SubmissionId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("CourseId", "UserId", "Number");
+
+                    b.HasIndex("SubmissionId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("CourseAttempts", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_CourseAttempts_Number", "[Number] BETWEEN 1 AND 3");
+                        });
+                });
+
+            modelBuilder.Entity("QuizBuilder.Api.Academy.Lesson", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId", "Order")
+                        .IsUnique();
+
+                    b.ToTable("Lessons", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Lessons_Order", "[Order] > 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Content = "Revisa la etiqueta con el cliente. Registra las manchas y los daños visibles antes de aceptar la prenda.",
+                            CourseId = 1,
+                            Order = 1,
+                            Title = "Recepción e inspección"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Content = "Prueba el producto neutro en una zona oculta. Seca la lana fina en plano a temperatura ambiente o con un ciclo en frío.",
+                            CourseId = 1,
+                            Order = 2,
+                            Title = "Tratamiento y secado"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Content = "Fotografía la incidencia frente al cliente y vincula la evidencia al ticket de recepción antes de aceptar la prenda.",
+                            CourseId = 1,
+                            Order = 3,
+                            Title = "Registro de incidencias"
+                        });
+                });
+
+            modelBuilder.Entity("QuizBuilder.Api.Academy.LessonCompletion", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LessonId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CompletedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("UserId", "LessonId");
+
+                    b.HasIndex("LessonId");
+
+                    b.ToTable("LessonProgress", (string)null);
+                });
+
             modelBuilder.Entity("QuizBuilder.Api.Models.Branch", b =>
                 {
                     b.Property<int>("Id")
@@ -487,6 +662,73 @@ namespace QuizBuilder.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("QuizBuilder.Api.Academy.Certificate", b =>
+                {
+                    b.HasOne("QuizBuilder.Api.Academy.CourseAttempt", null)
+                        .WithMany()
+                        .HasForeignKey("CourseId", "UserId", "AttemptNumber")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("QuizBuilder.Api.Academy.Course", b =>
+                {
+                    b.HasOne("QuizBuilder.Api.Models.Quiz", "Quiz")
+                        .WithMany()
+                        .HasForeignKey("QuizId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Quiz");
+                });
+
+            modelBuilder.Entity("QuizBuilder.Api.Academy.CourseAttempt", b =>
+                {
+                    b.HasOne("QuizBuilder.Api.Academy.Course", null)
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("QuizBuilder.Api.Models.QuizSubmission", "Submission")
+                        .WithMany()
+                        .HasForeignKey("SubmissionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("QuizBuilder.Api.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Submission");
+                });
+
+            modelBuilder.Entity("QuizBuilder.Api.Academy.Lesson", b =>
+                {
+                    b.HasOne("QuizBuilder.Api.Academy.Course", null)
+                        .WithMany("Lessons")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("QuizBuilder.Api.Academy.LessonCompletion", b =>
+                {
+                    b.HasOne("QuizBuilder.Api.Academy.Lesson", null)
+                        .WithMany("Completions")
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("QuizBuilder.Api.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("QuizBuilder.Api.Models.Option", b =>
                 {
                     b.HasOne("QuizBuilder.Api.Models.Question", "Question")
@@ -548,6 +790,16 @@ namespace QuizBuilder.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Branch");
+                });
+
+            modelBuilder.Entity("QuizBuilder.Api.Academy.Course", b =>
+                {
+                    b.Navigation("Lessons");
+                });
+
+            modelBuilder.Entity("QuizBuilder.Api.Academy.Lesson", b =>
+                {
+                    b.Navigation("Completions");
                 });
 
             modelBuilder.Entity("QuizBuilder.Api.Models.Question", b =>
