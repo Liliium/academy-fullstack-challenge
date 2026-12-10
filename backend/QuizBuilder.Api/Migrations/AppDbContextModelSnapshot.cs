@@ -15,7 +15,7 @@ namespace QuizBuilder.Api.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.0");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("QuizBuilder.Api.Models.Branch", b =>
                 {
@@ -110,7 +110,7 @@ namespace QuizBuilder.Api.Migrations
                         {
                             Id = 4,
                             IsCorrect = true,
-                            OptionText = "SÃ­, al 100%",
+                            OptionText = "Sí, al 100%",
                             QuestionId = 2
                         },
                         new
@@ -131,7 +131,7 @@ namespace QuizBuilder.Api.Migrations
                         {
                             Id = 7,
                             IsCorrect = true,
-                            OptionText = "Inspeccionar etiqueta, documentar daÃ±o y aplicar desmanchador neutro en prueba oculta",
+                            OptionText = "Inspeccionar etiqueta, documentar daño y aplicar desmanchador neutro en prueba oculta",
                             QuestionId = 3
                         },
                         new
@@ -145,7 +145,7 @@ namespace QuizBuilder.Api.Migrations
                         {
                             Id = 9,
                             IsCorrect = true,
-                            OptionText = "Secado en plano a temperatura ambiente o ciclo en frÃ­o",
+                            OptionText = "Secado en plano a temperatura ambiente o ciclo en frío",
                             QuestionId = 4
                         },
                         new
@@ -159,7 +159,7 @@ namespace QuizBuilder.Api.Migrations
                         {
                             Id = 11,
                             IsCorrect = false,
-                            OptionText = "Planchado con vapor directo sin paÃ±o",
+                            OptionText = "Planchado con vapor directo sin paño",
                             QuestionId = 4
                         },
                         new
@@ -173,14 +173,14 @@ namespace QuizBuilder.Api.Migrations
                         {
                             Id = 13,
                             IsCorrect = true,
-                            OptionText = "Antes de aceptar la prenda, frente al cliente y con evidencia fotogrÃ¡fica",
+                            OptionText = "Antes de aceptar la prenda, frente al cliente y con evidencia fotográfica",
                             QuestionId = 5
                         },
                         new
                         {
                             Id = 14,
                             IsCorrect = false,
-                            OptionText = "Solo si el cliente reclama despuÃ©s",
+                            OptionText = "Solo si el cliente reclama después",
                             QuestionId = 5
                         });
                 });
@@ -211,35 +211,35 @@ namespace QuizBuilder.Api.Migrations
                         new
                         {
                             Id = 1,
-                            Prompt = "Â¿CÃ³mo calificas el abasto de insumos esta semana?",
+                            Prompt = "¿Cómo calificas el abasto de insumos esta semana?",
                             QuizId = 1,
                             SortOrder = 1
                         },
                         new
                         {
                             Id = 2,
-                            Prompt = "Â¿Los equipos de planchado operan sin incidencias?",
+                            Prompt = "¿Los equipos de planchado operan sin incidencias?",
                             QuizId = 1,
                             SortOrder = 2
                         },
                         new
                         {
                             Id = 3,
-                            Prompt = "Â¿QuÃ© acciÃ³n se realiza primero al recibir una prenda de seda con mancha de vino?",
+                            Prompt = "¿Qué acción se realiza primero al recibir una prenda de seda con mancha de vino?",
                             QuizId = 2,
                             SortOrder = 1
                         },
                         new
                         {
                             Id = 4,
-                            Prompt = "Â¿CuÃ¡l es la temperatura mÃ¡xima recomendada para secado de lana fina?",
+                            Prompt = "¿Cuál es la temperatura máxima recomendada para secado de lana fina?",
                             QuizId = 2,
                             SortOrder = 2
                         },
                         new
                         {
                             Id = 5,
-                            Prompt = "Â¿CuÃ¡ndo debe registrarse una incidencia en el ticket de recepciÃ³n?",
+                            Prompt = "¿Cuándo debe registrarse una incidencia en el ticket de recepción?",
                             QuizId = 2,
                             SortOrder = 3
                         });
@@ -277,7 +277,7 @@ namespace QuizBuilder.Api.Migrations
                         {
                             Id = 1,
                             CreatedAt = new DateTime(2026, 11, 1, 12, 0, 0, 0, DateTimeKind.Utc),
-                            Description = "Encuesta interna de satisfacciÃ³n y operaciÃ³n en sucursales.",
+                            Description = "Encuesta interna de satisfacción y operación en sucursales.",
                             IsActive = true,
                             QuizType = "Survey",
                             Title = "Encuesta de Clima Operativo Q4"
@@ -286,10 +286,10 @@ namespace QuizBuilder.Api.Migrations
                         {
                             Id = 2,
                             CreatedAt = new DateTime(2026, 11, 5, 12, 0, 0, 0, DateTimeKind.Utc),
-                            Description = "Cuestionario tÃ©cnico base para capacitaciÃ³n en tintorerÃ­a.",
+                            Description = "Cuestionario técnico base para capacitación en tintorería.",
                             IsActive = true,
                             QuizType = "Exam",
-                            Title = "EvaluaciÃ³n: Protocolo de Prendas Delicadas"
+                            Title = "Evaluación: Protocolo de Prendas Delicadas"
                         });
                 });
 
@@ -442,7 +442,7 @@ namespace QuizBuilder.Api.Migrations
                             Id = 1,
                             BranchId = 1,
                             Email = "laura.mendez@Intranet Corporativa.mx",
-                            FullName = "Laura MÃ©ndez (Corp)",
+                            FullName = "Laura Méndez (Corp)",
                             Role = "AdminCorporativo"
                         },
                         new
@@ -466,7 +466,7 @@ namespace QuizBuilder.Api.Migrations
                             Id = 4,
                             BranchId = 1,
                             Email = "sofia.ramirez@Intranet Corporativa.mx",
-                            FullName = "SofÃ­a RamÃ­rez (Colab Norte)",
+                            FullName = "Sofía Ramírez (Colab Norte)",
                             Role = "Colaborador"
                         },
                         new
@@ -474,7 +474,7 @@ namespace QuizBuilder.Api.Migrations
                             Id = 5,
                             BranchId = 2,
                             Email = "miguel.torres@Intranet Corporativa.mx",
-                            FullName = "Miguel Ãngel Torres (Colab Sur)",
+                            FullName = "Miguel Ángel Torres (Colab Sur)",
                             Role = "Colaborador"
                         },
                         new
