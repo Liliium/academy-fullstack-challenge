@@ -43,3 +43,24 @@ test('un error al cambiar de perfil descarta el historial anterior', async ({ pa
   await expect(page.getByRole('alert')).toContainText('Consulta denegada');
   await expect(page.getByText('Resultado de Sofía')).toHaveCount(0);
 });
+
+test('envía una encuesta con el perfil activo y permite filtrar al administrador', async ({ page }) => {
+  await page.route('**/results*', route => route.fulfill({ json: [] }));
+  await page.route('**/submit', route => {
+    const request = route.request();
+    expect(request.headers()['x-user-id']).toBe('4');
+    expect(request.headers()['x-intranet-module']).toBeUndefined();
+    expect(request.postDataJSON()).toEqual({ answers: [{ questionId: 1, selectedOptionId: 1 }] });
+    return route.fulfill({ json: { id: 1, message: 'Encuesta guardada.' } });
+  });
+  await openSurvey(page);
+  await page.getByRole('radio', { name: 'Bien' }).check();
+  await page.getByRole('button', { name: 'Enviar respuestas' }).click();
+  await expect(page.getByText('Encuesta guardada.')).toBeVisible();
+  await expect(page.getByLabel('Sucursal')).toHaveCount(0);
+  await page.getByLabel('Perfil activo').selectOption('1');
+  const filtered = page.waitForRequest('**/results?branchId=2');
+  await page.getByLabel('Sucursal').selectOption('2');
+  expect((await filtered).headers()['x-user-id']).toBe('1');
+  await expect(page.getByText('Sin respuestas registradas para este perfil o filtro.')).toBeVisible();
+});

@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { fetchQuizDetail } from '../services/api';
+import { fetchQuizDetail, submitQuizAnswers } from '../services/api';
 import type { Branch, QuizSummary, UserProfile } from '../types/quiz';
 import { QuizRenderer } from './QuizRenderer';
 import { ResultsPanel } from './ResultsPanel';
@@ -31,7 +31,11 @@ function LegacyQuiz({ quizId, user, branches }: { quizId: number; user: UserProf
   const load = useCallback(() => fetchQuizDetail(quizId, user.id), [quizId, user.id]);
   return <RemoteContent load={load}>{quiz => <>
     {quiz.quizType === 'Survey' ?
-      <QuizRenderer quiz={quiz} activeUserId={user.id} onSubmitted={() => setRevision(n => n + 1)} /> :
+      <QuizRenderer quiz={quiz} mode="survey" onSubmit={async answers => {
+        const receipt = await submitQuizAnswers(quiz.id, user.id, answers);
+        setRevision(n => n + 1);
+        return receipt.message;
+      }} /> :
       <p className="rounded-xl border border-sky-200 bg-sky-50 p-4">El examen final se presenta desde su curso en Corporate Academy.</p>}
     <ResultsPanel key={revision} quizId={quizId} activeUser={user} branches={branches} />
   </>}</RemoteContent>;
