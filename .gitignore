@@ -1,0 +1,31 @@
+# Archivos locales de asistentes y notas de trabajo
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.agents/
+.codex/
+.claude/
+.cursor/
+.agent/
+.work/
+*.log
+notes/
+notas/
+
+# Dependencias, compilaciones y estado local
+node_modules/
+dist/
+bin/
+obj/
+.vs/
+*.user
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+__pycache__/
+.venv/
+coverage/
+TestResults/
+.env
+.env.local
