@@ -56,6 +56,8 @@ public class QuizSubmission
     public int UserId { get; set; }
     public User? User { get; set; }
     public DateTime SubmittedAt { get; set; } = DateTime.UtcNow;
+    public int CorrectAnswers { get; set; }
+    public int TotalQuestions { get; set; }
     public List<QuizAnswer> Answers { get; set; } = new();
 }
 

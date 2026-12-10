@@ -1,25 +1,25 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using QuizBuilder.Api.Data;
+using QuizBuilder.Api.Security;
 
 namespace QuizBuilder.Api.Controllers;
 
 [ApiController]
 [Route("api/directory")]
-public class DirectoryController : ControllerBase
+public class DirectoryController(AppDbContext db, IHostEnvironment environment) : ControllerBase
 {
-    private readonly AppDbContext _context;
-
-    public DirectoryController(AppDbContext context)
-    {
-        _context = context;
-    }
-
     [HttpGet("users")]
     public async Task<IActionResult> GetUsers()
     {
-        var users = await _context.Users
-            .Include(u => u.Branch)
+        var directory = db.Users.AsNoTracking();
+        if (!environment.IsDevelopment())
+        {
+            var current = await IntranetUser.CurrentAsync(HttpContext, db);
+            if (current is null) return Unauthorized();
+            directory = directory.Where(u => u.Id == current.Id);
+        }
+        var users = await directory.OrderBy(u => u.Id)
             .Select(u => new
             {
                 u.Id,
@@ -37,8 +37,14 @@ public class DirectoryController : ControllerBase
     [HttpGet("branches")]
     public async Task<IActionResult> GetBranches()
     {
-        var branches = await _context.Branches
-            .Where(b => b.IsActive)
+        var directory = db.Branches.AsNoTracking().Where(b => b.IsActive);
+        if (!environment.IsDevelopment())
+        {
+            var current = await IntranetUser.CurrentAsync(HttpContext, db);
+            if (current is null) return Unauthorized();
+            if (current.Role != "AdminCorporativo") directory = directory.Where(b => b.Id == current.BranchId);
+        }
+        var branches = await directory.OrderBy(b => b.Id)
             .ToListAsync();
 
         return Ok(branches);

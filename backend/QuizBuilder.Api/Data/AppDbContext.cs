@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using QuizBuilder.Api.Models;
 
 namespace QuizBuilder.Api.Data;
@@ -83,8 +83,8 @@ public class AppDbContext : DbContext
         );
 
         modelBuilder.Entity<QuizSubmission>().HasData(
-            new QuizSubmission { Id = 1, QuizId = 2, UserId = 4, SubmittedAt = new DateTime(2026, 11, 15, 15, 30, 0, DateTimeKind.Utc) },
-            new QuizSubmission { Id = 2, QuizId = 2, UserId = 5, SubmittedAt = new DateTime(2026, 11, 16, 10, 15, 0, DateTimeKind.Utc) }
+            new QuizSubmission { Id = 1, QuizId = 2, UserId = 4, CorrectAnswers = 3, TotalQuestions = 3, SubmittedAt = new DateTime(2026, 11, 15, 15, 30, 0, DateTimeKind.Utc) },
+            new QuizSubmission { Id = 2, QuizId = 2, UserId = 5, CorrectAnswers = 1, TotalQuestions = 3, SubmittedAt = new DateTime(2026, 11, 16, 10, 15, 0, DateTimeKind.Utc) }
         );
 
         modelBuilder.Entity<QuizAnswer>().HasData(
