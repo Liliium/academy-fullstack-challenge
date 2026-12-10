@@ -20,15 +20,23 @@ export function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'No se pudo completar la operación.';
 }
 
-export async function request<T>(path: string, init?: RequestInit): Promise<T> {
+function serverMessage(body: unknown): string {
+  if (typeof body !== 'object' || body === null || !('message' in body)) return '';
+  return typeof body.message === 'string' ? body.message.trim() : '';
+}
+
+export async function checkedResponse(path: string, init?: RequestInit): Promise<Response> {
   const response = await fetch(path, init);
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => null);
-    const hasMessage = body && typeof body === 'object' && 'message' in body && typeof body.message === 'string';
-    const message = hasMessage ? String(body.message) : errorsByStatus[response.status] ?? 'No se pudo completar la solicitud.';
+    const message = serverMessage(body) || errorsByStatus[response.status] || 'No se pudo completar la solicitud.';
     throw new HttpError(response.status, `${response.status} · ${message}`);
   }
-  if (response.status === 204) return undefined as T;
+  return response;
+}
+
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await checkedResponse(path, init);
   return response.json();
 }
 
