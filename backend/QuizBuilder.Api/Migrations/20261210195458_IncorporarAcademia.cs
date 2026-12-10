@@ -138,20 +138,19 @@ namespace QuizBuilder.Api.Migrations
                         onDelete: ReferentialAction.Restrict);
                 });
 
-            migrationBuilder.InsertData(
-                table: "Courses",
-                columns: new[] { "Id", "Description", "PassingScore", "QuizId", "Title" },
-                values: new object[] { 1, "Del ingreso de la prenda al registro de incidencias.", 80m, 2, "Manejo de prendas delicadas" });
+            migrationBuilder.Sql("""
+                INSERT INTO Courses (Id, Title, Description, QuizId, PassingScore)
+                SELECT 1, 'Manejo de prendas delicadas', 'Del ingreso de la prenda al registro de incidencias.', Id, 80
+                FROM Quizzes WHERE Id = 2 AND QuizType = 'Exam' AND IsActive;
 
-            migrationBuilder.InsertData(
-                table: "Lessons",
-                columns: new[] { "Id", "Content", "CourseId", "Order", "Title" },
-                values: new object[,]
-                {
-                    { 1, "Revisa la etiqueta con el cliente. Registra las manchas y los daños visibles antes de aceptar la prenda.", 1, 1, "Recepción e inspección" },
-                    { 2, "Prueba el producto neutro en una zona oculta. Seca la lana fina en plano a temperatura ambiente o con un ciclo en frío.", 1, 2, "Tratamiento y secado" },
-                    { 3, "Fotografía la incidencia frente al cliente y vincula la evidencia al ticket de recepción antes de aceptar la prenda.", 1, 3, "Registro de incidencias" }
-                });
+                WITH temario (numero, titulo, contenido) AS (VALUES
+                    (1, 'Recepción e inspección', 'Revisa la etiqueta con el cliente. Registra las manchas y los daños visibles antes de aceptar la prenda.'),
+                    (2, 'Tratamiento y secado', 'Prueba el producto neutro en una zona oculta. Seca la lana fina en plano a temperatura ambiente o con un ciclo en frío.'),
+                    (3, 'Registro de incidencias', 'Fotografía la incidencia frente al cliente y vincula la evidencia al ticket de recepción antes de aceptar la prenda.')
+                )
+                INSERT INTO Lessons (Id, CourseId, [Order], Title, Content)
+                SELECT numero, Courses.Id, numero, titulo, contenido FROM temario CROSS JOIN Courses WHERE Courses.Id = 1;
+                """);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Certificates_CourseId_UserId_AttemptNumber",

@@ -17,17 +17,21 @@ DLL = PROYECTO / "bin" / "Debug" / "net10.0" / "QuizBuilder.Api.dll"
 
 
 class ServidorApi:
+    def __init__(self, base_datos=None, entorno="Development"):
+        self.base_existente = base_datos
+        self.entorno = entorno
+
     def __enter__(self):
         if not DLL.is_file():
             raise RuntimeError("Compila primero backend/QuizBuilder.Api con dotnet build.")
         self.directorio = tempfile.TemporaryDirectory(prefix="prueba-academia-")
-        self.base_datos = Path(self.directorio.name) / "intranet.db"
+        self.base_datos = self.base_existente or Path(self.directorio.name) / "intranet.db"
         with socket.socket() as reserva:
             reserva.bind(("127.0.0.1", 0))
             self.url = f"http://127.0.0.1:{reserva.getsockname()[1]}"
         entorno = dict(os.environ,
-                       ASPNETCORE_ENVIRONMENT="Development",
-                       DOTNET_ENVIRONMENT="Development",
+                       ASPNETCORE_ENVIRONMENT=self.entorno,
+                       DOTNET_ENVIRONMENT=self.entorno,
                        ASPNETCORE_URLS=self.url,
                        ConnectionStrings__DefaultConnection=f"Data Source={self.base_datos}")
         self.registro = tempfile.TemporaryFile()
