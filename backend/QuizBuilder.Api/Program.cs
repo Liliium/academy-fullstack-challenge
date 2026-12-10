@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
+using QuizBuilder.Api.Academy;
 using QuizBuilder.Api.Data;
 using QuizBuilder.Api.Quizzes;
 
@@ -15,6 +16,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<QuizEngine>();
 builder.Services.AddScoped<LegacyQuizService>();
+builder.Services.AddAcademy();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -44,6 +46,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("IntranetFrontend");
+app.UseMiddleware<AcademyMiddleware>();
 app.MapControllers();
 
 app.Run();
