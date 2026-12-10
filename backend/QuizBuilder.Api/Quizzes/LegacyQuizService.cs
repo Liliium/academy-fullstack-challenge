@@ -50,7 +50,7 @@ public sealed class LegacyQuizService(AppDbContext db, QuizEngine engine)
 
         return visible.OrderByDescending(submission => submission.SubmittedAt).ThenByDescending(submission => submission.Id)
             .Select(submission => new QuizResultDto(submission.Id, submission.UserId, submission.User!.FullName,
-                submission.User.BranchId, submission.User.Branch!.Name, submission.SubmittedAt,
+                submission.User.BranchId, submission.User.Branch!.Name, DateTime.SpecifyKind(submission.SubmittedAt, DateTimeKind.Utc),
                 submission.CorrectAnswers, submission.TotalQuestions))
             .ToListAsync();
     }

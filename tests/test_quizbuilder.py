@@ -1,5 +1,6 @@
 """Regresiones de contrato de las encuestas y del historial de QuizBuilder."""
 
+from datetime import datetime, timezone
 import unittest
 
 from servidor import ServidorApi
@@ -26,6 +27,9 @@ class ContratoQuizBuilder(unittest.TestCase):
         self.assertEqual(200, codigo)
         fila = next(fila for fila in historial if fila["submissionId"] == recibo["id"])
         self.assertEqual((6, len(respuestas), 100), (fila["userId"], fila["totalQuestions"], fila["score"]))
+        instante = datetime.fromisoformat(fila["submittedAt"])
+        self.assertEqual(timezone.utc, instante.tzinfo)
+        self.assertEqual(datetime.fromisoformat(recibo["submittedAt"]), instante)
 
     def test_examen_se_entrega_sin_claves(self):
         codigo, examen = self.api.solicitar("GET", "/api/quizzes/2")
