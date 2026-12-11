@@ -84,3 +84,8 @@ npm run test:ui
 ```
 
 Las pruebas de navegador arrancan su propio Rspack en el puerto 3017 y controlan las respuestas HTTP para comprobar casos como un conflicto entre envíos, una carga fallida o un cambio de perfil. El recorrido con la API real también se verificó en Edge desde la primera lección hasta la persistencia del folio y el filtro por sucursal.
+
+## Escalabilidad
+
+- **Exámenes.** Cuando cuatro solicitudes compitieron por el tercer intento de un colaborador, se registró un intento, se emitió un certificado y las otras tres recibieron `409`. La capacidad bajo carga sostenida sigue sin medirse. SQLite admite una escritura a la vez por archivo. Si muchos colaboradores entregan al mismo tiempo, convendría medir la latencia y los bloqueos antes de decidir si migrar a SQL Server.
+- **Cumplimiento.** El panel carga una fila por colaborador y curso y calcula los indicadores en memoria. Con 5.000 colaboradores y 20 cursos, la vista corporativa devolvería 100.000 filas en una petición. Para ese volumen, convendría calcular los indicadores en SQL y paginar la tabla.
